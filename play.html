@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>▶ เล่น Penguin Panic — 16-Bit Chaos Edition</title>
+  <meta name="description" content="เล่นเกม Penguin Panic 16-Bit Chaos Edition (1P vs CPU / 2P Local) — ปืน 7 แบบ สกิลเพนกวิน สไลด์ผลักแพ Broken Floe และ 5 อีเวนต์เซอร์ไพร์">
+  <link rel="stylesheet" href="play.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" title="กลับหน้า Game Showcase">
+      <img class="brand-icon pixel" src="assets/sprites/portrait-agile-p1.png" alt="Penguin Panic">
+      <div>
+        <div class="brand-title">
+          <span>PENGUIN PANIC</span>
+          <span class="brand-tag">PLAYABLE 16-BIT</span>
+        </div>
+        <span class="brand-sub">320×240 Pixel Grid · 7 Guns · Knockback % · Push Floe · 60 FPS</span>
+      </div>
+    </a>
+
+    <div class="toolbar">
+      <a class="tool-link" href="index.html">← กลับหน้า Showcase</a>
+      <button id="btn-mute" class="tool-btn" type="button" aria-pressed="false" title="เปิด/ปิดเสียง 16-bit">🔊 SFX ON</button>
+      <button id="btn-crt" class="tool-btn" type="button" aria-pressed="false" title="เปิด/ปิดเส้นสแกนไลน์ CRT">CRT: OFF</button>
+      <button id="btn-scale" class="tool-btn" type="button" aria-pressed="false" title="สลับขนาดหน้าจอ 2× / 3×">SIZE: 2×</button>
+      <button id="btn-fs" class="tool-btn" type="button" title="เต็มหน้าจอ">⛶ FULL</button>
+    </div>
+  </header>
+
+  <main class="stage-main">
+    <section id="cabinet" class="cabinet" aria-label="Penguin Panic Game Cabinet">
+      <div id="bezel" class="screen-bezel">
+        <canvas id="game" width="320" height="240" class="pixel" tabindex="0" aria-label="Penguin Panic 16-bit playable canvas"></canvas>
+        <div class="crt-overlay" aria-hidden="true"></div>
+      </div>
+      <div class="cabinet-strip">
+        <span class="cabinet-led"><span class="led-dot"></span>60 HZ NATIVE · 1P VS CPU / 2P LOCAL · DYNAMIC ZOOM</span>
+        <span>คลิกเมนูหรือใช้คีย์บอร์ด · <kbd>ESC</kbd> / <kbd>P</kbd> หยุดเกม</span>
+      </div>
+    </section>
+
+    <section class="controls-panel" aria-label="วิธีบังคับคีย์บอร์ด">
+      <div class="ctrl-card p1">
+        <div class="ctrl-head">
+          <span class="ctrl-badge">▼ P1 CYAN</span>
+          <span class="ctrl-note">เมนู: W/S · A/D · C / Enter</span>
+        </div>
+        <div class="ctrl-keys">
+          <span class="ctrl-item"><kbd>A</kbd><kbd>D</kbd> เดิน</span>
+          <span class="ctrl-item"><kbd>W</kbd> กระโดด ×2 / ร่อน</span>
+          <span class="ctrl-item"><kbd>S</kbd> ลงแท่น</span>
+          <span class="ctrl-item"><kbd>C</kbd> ยิง</span>
+          <span class="ctrl-item"><kbd>V</kbd> แดช</span>
+          <span class="ctrl-item"><kbd>S</kbd>+<kbd>V</kbd> สไลด์ท้อง / ผลักแพ / ทุบพื้น</span>
+          <span class="ctrl-item"><kbd>S</kbd>+<kbd>C</kbd> สกิลคลาส</span>
+          <span class="ctrl-item"><kbd>E</kbd> Noot!</span>
+        </div>
+      </div>
+
+      <div class="ctrl-card p2">
+        <div class="ctrl-head">
+          <span class="ctrl-badge">■ P2 CORAL</span>
+          <span class="ctrl-note">เล่น 2 คนจอเดียว (หรือ CPU ในโหมด 1P)</span>
+        </div>
+        <div class="ctrl-keys">
+          <span class="ctrl-item"><kbd>←</kbd><kbd>→</kbd> เดิน</span>
+          <span class="ctrl-item"><kbd>↑</kbd> กระโดด ×2 / ร่อน</span>
+          <span class="ctrl-item"><kbd>↓</kbd> ลงแท่น</span>
+          <span class="ctrl-item"><kbd>[</kbd> ยิง</span>
+          <span class="ctrl-item"><kbd>]</kbd> แดช</span>
+          <span class="ctrl-item"><kbd>↓</kbd>+<kbd>]</kbd> สไลด์ท้อง / ผลักแพ / ทุบพื้น</span>
+          <span class="ctrl-item"><kbd>↓</kbd>+<kbd>[</kbd> สกิลคลาส</span>
+          <span class="ctrl-item"><kbd>/</kbd> Noot!</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="tips-bar">
+      <span><strong>KNOCKBACK %:</strong> ยิงสะสม % สูงสุด 180% เพื่อซัดคู่แข่งลอยโค้งตกทะเลด้านข้าง!</span>
+      <span><strong>PUSH FLOE (Broken Floe):</strong> กด <kbd>S</kbd>+<kbd>V</kbd> หรือ <kbd>↓</kbd>+<kbd>]</kbd> สไลด์ชนขอบแพลายบั้งกลางด่านเพื่อผลักแพหนีออกจากใต้เท้าคู่แข่ง!</span>
+      <span><strong>สกิล &amp; เซอร์ไพร์:</strong> Agile <kbd>↓</kbd>+ยิง ปาหิมะแช่แข็ง · Heavy กลางอากาศ <kbd>↓</kbd>+แดช ทุบพื้น · High Jumper ×2 ปัดกระสุน · ระวัง Orca, Blizzard, Golden Fish, Cracking Ice และถังระเบิด Cryo-Barrel!</span>
+    </div>
+  </main>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
