@@ -7,7 +7,12 @@
   <link rel="stylesheet" href="play.css">
 </head>
 <body>
-  <canvas id="game" width="320" height="240" tabindex="0" aria-label="Penguin Panic"></canvas>
+  <main id="cabinet">
+    <canvas id="game" width="320" height="240" tabindex="0" aria-label="Penguin Panic"></canvas>
+    <button id="btn-fs" type="button" aria-label="เต็มจอ" title="เต็มจอ" aria-pressed="false">
+      <span aria-hidden="true">⛶</span>
+    </button>
+  </main>
 
   <script src="audio.js"></script>
   <script src="game.js"></script>

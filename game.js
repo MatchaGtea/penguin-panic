@@ -5799,7 +5799,9 @@
   }
 
   function bindEvents() {
+    var btnFs = document.getElementById('btn-fs');
     window.addEventListener('keydown', function (e) {
+      if (btnFs && e.target === btnFs && (e.code === 'Enter' || e.code === 'Space')) return;
       audio.unlock();
       if (BLOCK_KEYS[e.code]) e.preventDefault();
       var k = normKey(e);
@@ -5874,7 +5876,6 @@
       });
     }
 
-    var btnFs = document.getElementById('btn-fs');
     if (btnFs && cabinet) {
       btnFs.addEventListener('click', function () {
         if (!document.fullscreenElement) {
@@ -5882,6 +5883,10 @@
         } else {
           if (document.exitFullscreen) document.exitFullscreen();
         }
+      });
+      document.addEventListener('fullscreenchange', function () {
+        btnFs.setAttribute('aria-pressed', document.fullscreenElement === cabinet ? 'true' : 'false');
+        if (canvas) canvas.focus();
       });
     }
   }

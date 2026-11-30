@@ -17,3 +17,40 @@ body {
   user-select: none;
   touch-action: manipulation;
 }
+
+#cabinet {
+  position: relative;
+}
+
+#cabinet:fullscreen {
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+
+#btn-fs {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #a8bbcb;
+  border-radius: 6px;
+  background: #07131ee6;
+  color: #fff;
+  font: 26px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#btn-fs:hover,
+#btn-fs[aria-pressed="true"] {
+  background: #20394e;
+}
+
+#btn-fs:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
