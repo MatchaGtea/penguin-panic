@@ -363,87 +363,104 @@
     }
   ];
 
-  // Compact Center Stages inside 660x350 World with MASSIVE ~174px Open Ocean Side Gaps!
+  // Custom Hand-Drawn 16-Bit Pixel-Art Arenas inside 660x350 World with MASSIVE Open Drop-Off Side Gaps!
   var STAGES = [
     {
       id: 'basic',
       tag: 'STAGE 1',
-      name: 'RESEARCH DOCK',
-      trait: 'LONG DECK',
+      name: 'SHIPWRECK',
+      trait: 'ICE DECK',
       theme: 'dock',
+      bgColor: '#7b99b6',
+      customArt: true,
       platforms: [
-        { x1: 268, x2: 392, y: 114, oneWay: true },
-        { x1: 184, x2: 274, y: 156, oneWay: true },
-        { x1: 386, x2: 476, y: 156, oneWay: true },
-        { x1: 256, x2: 404, y: 198, oneWay: true },
-        // Continuous 316px solid bottom deck with MASSIVE 172px open ocean drops on BOTH left & right!
-        { x1: 172, x2: 488, y: 240, oneWay: false }
+        // Exact pixel-locked surfaces matching boat.jpeg (core rect x=124..536, y=64..294)
+        { x1: 213, x2: 264, y: 89, oneWay: true },
+        { x1: 309, x2: 351, y: 89, oneWay: true },
+        { x1: 213, x2: 284, y: 123, oneWay: true },
+        { x1: 386, x2: 423, y: 124, oneWay: true },
+        { x1: 309, x2: 350, y: 146, oneWay: true },
+        { x1: 149, x2: 208, y: 150, oneWay: true },
+        { x1: 166, x2: 291, y: 179, oneWay: false },
+        { x1: 293, x2: 361, y: 187, oneWay: true },
+        { x1: 366, x2: 496, y: 179, oneWay: false },
+        { x1: 295, x2: 361, y: 251, oneWay: true }
       ],
       spawns: [
-        { x: 238, y: 240, dir: 1 },
-        { x: 422, y: 240, dir: -1 }
+        { x: 228, y: 179, dir: 1 },
+        { x: 432, y: 179, dir: -1 }
       ],
       respawns: [
-        { x: 330, y: 198 },
-        { x: 330, y: 114 },
-        { x: 229, y: 156 },
-        { x: 431, y: 156 },
-        { x: 250, y: 240 },
-        { x: 410, y: 240 }
+        { x: 330, y: 146 },
+        { x: 248, y: 123 },
+        { x: 404, y: 124 },
+        { x: 228, y: 179 },
+        { x: 432, y: 179 },
+        { x: 328, y: 89 }
       ]
     },
     {
       id: 'gaps',
       tag: 'STAGE 2',
-      name: 'BROKEN FLOE',
+      name: 'STONE FLOE',
       trait: 'PUSH FLOE',
       theme: 'floe',
+      bgColor: '#66819c',
+      customArt: true,
       platforms: [
-        { x1: 186, x2: 272, y: 122, oneWay: true },
-        { x1: 388, x2: 474, y: 122, oneWay: true },
-        { x1: 272, x2: 388, y: 166, oneWay: true, slippery: true },
-        { x1: 174, x2: 254, y: 204, oneWay: true },
-        { x1: 406, x2: 486, y: 204, oneWay: true },
-        { x1: 178, x2: 290, y: 242, oneWay: false },
-        { x1: 370, x2: 482, y: 242, oneWay: false }
+        // Exact pixel-locked surfaces matching floating-stone.jpeg (core rect x=132..528, y=65..286)
+        { x1: 175, x2: 236, y: 104, oneWay: true },
+        { x1: 424, x2: 485, y: 104, oneWay: true },
+        { x1: 292, x2: 368, y: 123, oneWay: true },
+        { x1: 216, x2: 296, y: 179, oneWay: true },
+        { x1: 302, x2: 349, y: 183, oneWay: true, slippery: true },
+        { x1: 364, x2: 444, y: 179, oneWay: true },
+        // Bottom left & right stone islands with 60px center channel (300..360) for Push Floe!
+        { x1: 166, x2: 300, y: 243, oneWay: false },
+        { x1: 360, x2: 494, y: 243, oneWay: false }
       ],
       spawns: [
-        { x: 234, y: 242, dir: 1 },
-        { x: 426, y: 242, dir: -1 }
+        { x: 230, y: 243, dir: 1 },
+        { x: 430, y: 243, dir: -1 }
       ],
       respawns: [
-        { x: 330, y: 166 },
-        { x: 229, y: 122 },
-        { x: 431, y: 122 },
-        { x: 234, y: 242 },
-        { x: 426, y: 242 }
+        { x: 330, y: 123 },
+        { x: 256, y: 179 },
+        { x: 404, y: 179 },
+        { x: 230, y: 243 },
+        { x: 430, y: 243 }
       ]
     },
     {
       id: 'layers',
       tag: 'STAGE 3',
-      name: 'AURORA TOWER',
-      trait: 'SKY TOWER',
+      name: 'ICE CAVERN',
+      trait: 'ICE FALLS',
       theme: 'aurora',
+      bgColor: '#0e2038',
+      customArt: true,
       platforms: [
-        { x1: 270, x2: 390, y: 106, oneWay: true },
-        { x1: 180, x2: 274, y: 148, oneWay: true },
-        { x1: 386, x2: 480, y: 148, oneWay: true },
-        { x1: 252, x2: 408, y: 194, oneWay: true },
-        { x1: 176, x2: 298, y: 240, oneWay: false },
-        { x1: 362, x2: 484, y: 240, oneWay: false }
+        // Exact pixel-locked surfaces matching ice-cave.jpeg (core rect x=132..528, y=65..286)
+        { x1: 175, x2: 236, y: 104, oneWay: true },
+        { x1: 424, x2: 485, y: 104, oneWay: true },
+        { x1: 292, x2: 368, y: 126, oneWay: true },
+        { x1: 216, x2: 296, y: 179, oneWay: true },
+        { x1: 364, x2: 444, y: 179, oneWay: true },
+        { x1: 166, x2: 300, y: 243, oneWay: false },
+        { x1: 360, x2: 494, y: 243, oneWay: false }
       ],
       spawns: [
-        { x: 226, y: 148, dir: 1 },
-        { x: 424, y: 240, dir: -1 }
+        { x: 230, y: 243, dir: 1 },
+        { x: 430, y: 243, dir: -1 }
       ],
       respawns: [
-        { x: 330, y: 106 },
-        { x: 330, y: 194 },
-        { x: 227, y: 148 },
-        { x: 433, y: 148 },
-        { x: 237, y: 240 },
-        { x: 423, y: 240 }
+        { x: 330, y: 126 },
+        { x: 205, y: 104 },
+        { x: 455, y: 104 },
+        { x: 256, y: 179 },
+        { x: 404, y: 179 },
+        { x: 230, y: 243 },
+        { x: 430, y: 243 }
       ]
     }
   ];
@@ -477,6 +494,7 @@
   // =========================================================================
   var assets = {
     stages: {},
+    stageThumbs: {},
     sprites: {},
     portraits: {},
     weapons: {},
@@ -502,9 +520,11 @@
   }
 
   function preloadAssets() {
-    queueImage(assets.stages, 'title', 'assets/stages/title-bg.png');
+    queueImage(assets.stages, 'title', 'assets/stages/title-bg.png?v=30');
+    queueImage(assets.stages, 'logo', 'assets/stages/logo.png?v=30');
     for (var i = 0; i < STAGES.length; i++) {
-      queueImage(assets.stages, STAGES[i].id, 'assets/stages/' + STAGES[i].id + '.png?v=22');
+      queueImage(assets.stages, STAGES[i].id, 'assets/stages/' + STAGES[i].id + '.png?v=30');
+      queueImage(assets.stageThumbs, STAGES[i].id, 'assets/stages/thumb-' + STAGES[i].id + '.png?v=30');
     }
     var teams = ['p1', 'p2'];
     var stateNames = Object.keys(ANIM_STATES);
@@ -800,14 +820,14 @@
     }
   }
 
-  // Prototype Pushable Ice Floe in Broken Floe center channel (gap 290..370 = 80px, floe 36px -> 22px gap each side)
+  // Pushable Ice Floe in Stage 2 (STONE FLOE / floating-stone) center channel (gap 300..360 = 60px, floe 26px -> 17px drop gap each side)
   var PUSH_FLOE_CFG = {
-    w: 36,
-    y: 242,
-    minX1: 290,
-    maxX1: 334, // 370 - 36 (flush with right bank)
-    initX1: 312, // centered: 290 + 22
-    speed: 110,  // 44px flush-to-flush in ~0.40s
+    w: 26,
+    y: 243,
+    minX1: 300,
+    maxX1: 334, // 360 - 26 (flush with right stone island)
+    initX1: 317, // centered: 300 + 17
+    speed: 90,   // 34px flush-to-flush in ~0.38s
     height: 15
   };
 
@@ -3719,11 +3739,11 @@
   }
 
   function drawScenicMenuBg(ctx, stageKey, tintAlpha) {
-    var img = assets.stages[stageKey] || assets.stages.layers || assets.stages.basic;
+    var img = (assets.stageThumbs && assets.stageThumbs[stageKey]) || assets.stages.title || assets.stages.layers;
     if (imgReady(img)) {
       ctx.drawImage(img, 0, 0, W, H);
       if (tintAlpha) {
-        ctx.fillStyle = 'rgba(7, 13, 26, ' + tintAlpha + ')';
+        ctx.fillStyle = 'rgba(7, 13, 26, ' + Math.max(0.55, tintAlpha) + ')';
         ctx.fillRect(0, 0, W, H);
       }
     } else {
@@ -3772,12 +3792,59 @@
   }
 
   // Crisp 16-Bit Themed In-Engine Platform Tile Renderer (100% Exact Hitbox Alignment!)
-  function drawStagePlatform(ctx, pl, theme, stateObj, t) {
+  function drawStagePlatform(ctx, pl, theme, stateObj, t, isCustomArt) {
     var crackState = stateObj ? stateObj.crackState : 'solid';
     var x1 = Math.round(pl.x1);
     var x2 = Math.round(pl.x2);
     var pw = x2 - x1;
     var py = Math.round(pl.y);
+
+    if (isCustomArt) {
+      // Hand-drawn custom arena artwork already renders the crisp snow/wood/stone islands!
+      // Render ONLY live gameplay state overlays (slippery sheen, Cracking Ice fracture, broken mist void).
+      if (crackState === 'broken') {
+        var bh = pl.oneWay ? 14 : 20;
+        ctx.fillStyle = theme === 'aurora' ? 'rgba(14, 34, 58, 0.84)' : 'rgba(92, 120, 148, 0.82)';
+        ctx.fillRect(x1 - 2, py - 2, pw + 4, bh);
+        // Dashed ice outline showing missing platform zone
+        ctx.fillStyle = 'rgba(200, 244, 255, 0.40)';
+        for (var dx = x1; dx < x2; dx += 6) {
+          ctx.fillRect(dx, py, Math.min(3, x2 - dx), 1);
+        }
+        // Shimmering refreeze preview in the last 1.1s before snapping back!
+        if (stateObj && stateObj.timer < 1.1 && Math.floor(t * 14) % 2 === 0) {
+          ctx.fillStyle = 'rgba(130, 235, 255, 0.42)';
+          ctx.fillRect(x1, py, pw, 5);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.80)';
+          ctx.fillRect(x1, py, pw, 1);
+        }
+        return;
+      }
+
+      if (pl.slippery) {
+        var glintX = x1 + 4 + (Math.floor(t * 28 + x1) % Math.max(8, pw - 14));
+        ctx.fillStyle = 'rgba(85, 238, 255, 0.55)';
+        ctx.fillRect(x1 + 2, py, pw - 4, 1);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(glintX, py, 8, 2);
+      }
+
+      if (crackState === 'cracking') {
+        var jx0 = Math.round(Math.sin(t * 62) * 1.4);
+        var flash0 = Math.floor(t * 20) % 2 === 0;
+        ctx.fillStyle = flash0 ? 'rgba(255, 119, 85, 0.52)' : 'rgba(85, 238, 255, 0.35)';
+        ctx.fillRect(x1 + jx0, py - 1, pw, 4);
+        ctx.fillStyle = flash0 ? '#ff5544' : '#081222';
+        for (var cx0 = x1 + 6; cx0 < x2 - 6; cx0 += 12) {
+          ctx.fillRect(cx0 + jx0, py, 2, 3);
+          ctx.fillRect(cx0 + 1 + jx0, py + 3, 2, 3);
+          ctx.fillRect(cx0 - 1 + jx0, py + 6, 2, 3);
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x1 + jx0, py, pw, 1);
+      }
+      return;
+    }
 
     if (crackState === 'broken') {
       // Shimmering refreeze preview in the last 1.1s before snapping back!
@@ -3941,38 +4008,39 @@
     ctx.fillRect(rx + 1, ry + 2, pw - 2, fh - 5);
     // Inner icy glint facets
     ctx.fillStyle = '#99f4ff';
-    ctx.fillRect(rx + 10, ry + 4, 6, 2);
-    ctx.fillRect(rx + 18, ry + 6, 7, 2);
+    ctx.fillRect(rx + 8, ry + 4, Math.max(4, pw - 16), 2);
+    ctx.fillRect(rx + 10, ry + 7, Math.max(4, pw - 20), 2);
 
     // Bold high-contrast CHEVRON / STRIPE BUMPER END-CAPS (ลายบั้ง) on BOTH left & right edges!
+    var capW = Math.min(6, Math.floor(pw / 4));
     var leftFlash = floe.flashTimer > 0 && (floe.flashSide <= 0);
     var rightFlash = floe.flashTimer > 0 && (floe.flashSide >= 0);
     var pusherCol = floe.lastPusher === 0 ? PALETTE.cyan : (floe.lastPusher === 1 ? PALETTE.coral : PALETTE.gold);
     var stripeHiL = leftFlash ? '#ffffff' : PALETTE.gold;
     var stripeHiR = rightFlash ? '#ffffff' : PALETTE.gold;
-    // Left bumper block (7px wide, crisp diagonal gold/navy chevrons!)
+    // Left bumper block (crisp diagonal gold/navy chevrons!)
     ctx.fillStyle = '#0b1628';
-    ctx.fillRect(rx, ry + 2, 7, fh - 3);
+    ctx.fillRect(rx, ry + 2, capW, fh - 3);
     for (var sy = 0; sy < fh - 4; sy++) {
       var phaseL = (sy + 1) % 4;
       if (phaseL < 2) {
         var offL = sy % 2 === 0 ? 1 : 2;
         ctx.fillStyle = stripeHiL;
-        ctx.fillRect(rx + offL, ry + 3 + sy, 4, 1);
+        ctx.fillRect(rx + offL, ry + 3 + sy, Math.max(2, capW - 3), 1);
       }
     }
     ctx.fillStyle = leftFlash ? pusherCol : '#fff2aa';
     ctx.fillRect(rx, ry + 2, 1, fh - 3);
 
-    // Right bumper block (7px wide, mirrored diagonal gold/navy chevrons!)
+    // Right bumper block (mirrored diagonal gold/navy chevrons!)
     ctx.fillStyle = '#0b1628';
-    ctx.fillRect(rx + pw - 7, ry + 2, 7, fh - 3);
+    ctx.fillRect(rx + pw - capW, ry + 2, capW, fh - 3);
     for (var sy2 = 0; sy2 < fh - 4; sy2++) {
       var phaseR = (sy2 + 1) % 4;
       if (phaseR < 2) {
         var offR = sy2 % 2 === 0 ? 2 : 1;
         ctx.fillStyle = stripeHiR;
-        ctx.fillRect(rx + pw - 7 + offR, ry + 3 + sy2, 4, 1);
+        ctx.fillRect(rx + pw - capW + offR, ry + 3 + sy2, Math.max(2, capW - 3), 1);
       }
     }
     ctx.fillStyle = rightFlash ? pusherCol : '#fff2aa';
@@ -3988,10 +4056,10 @@
     if (floe.dir !== 0 || floe.flashTimer > 0) {
       var glowCol = floe.lastPusher === 0 ? PALETTE.cyan : (floe.lastPusher === 1 ? PALETTE.coral : PALETTE.gold);
       ctx.fillStyle = glowCol;
-      ctx.fillRect(rx + 8, ry + 1, pw - 16, 1);
+      ctx.fillRect(rx + capW, ry + 1, Math.max(4, pw - capW * 2), 1);
       if (floe.dir !== 0) {
         var shift = Math.floor(t * 22) % 4;
-        var ax = floe.dir > 0 ? (rx + 12 + shift) : (rx + pw - 16 - shift);
+        var ax = floe.dir > 0 ? (rx + capW + 2 + shift) : (rx + pw - capW - 5 - shift);
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(ax, ry + 7, 3, 2);
       }
@@ -4011,6 +4079,24 @@
 
   // Mini platform overlay for MAP_VOTE stage thumbnails!
   function drawMiniStagePlatforms(ctx, stage, tx, ty, tw, th) {
+    if (stage.customArt) {
+      // Custom arena thumbnails already show all drawn islands crisply;
+      // show ONLY the glowing Push Floe indicator inside Stone Floe's center bottom gap!
+      if (stage.id === 'gaps') {
+        var fx0 = tx + Math.round(tw * 0.5) - 4;
+        var fy0 = ty + Math.round(th * 0.77);
+        ctx.fillStyle = '#070e1c';
+        ctx.fillRect(fx0 - 1, fy0 - 1, 10, 5);
+        ctx.fillStyle = '#55eeff';
+        ctx.fillRect(fx0, fy0 + 1, 8, 2);
+        ctx.fillStyle = PALETTE.gold;
+        ctx.fillRect(fx0, fy0 + 1, 2, 2);
+        ctx.fillRect(fx0 + 6, fy0 + 1, 2, 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(fx0, fy0, 8, 1);
+      }
+      return;
+    }
     var sx = tw / WORLD_W;
     var sy = th / WORLD_H;
     for (var i = 0; i < stage.platforms.length; i++) {
@@ -4183,7 +4269,7 @@
   // =========================================================================
   function renderTitle(ctx) {
     var t = game.time;
-    // Full-bleed verified 320x240 Title Key Art (snow-capped PENGUIN PANIC + all 3 penguins!)
+    // Moody polar twilight backdrop + stars + snow behind the custom 16-bit PENGUIN PANIC emblem!
     if (imgReady(assets.stages.title)) {
       ctx.drawImage(assets.stages.title, 0, 0, W, H);
     } else {
@@ -4191,11 +4277,11 @@
     }
 
     // Subtle twinkling star glints in the upper sky
-    for (var si = 0; si < 18; si++) {
+    for (var si = 0; si < 22; si++) {
       var st = game.stars[si];
-      if (st.y > 70) continue;
+      if (st.y > 115) continue;
       var tw = Math.sin(t * st.speed + st.phase);
-      if (tw > 0.72) {
+      if (tw > 0.68) {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(st.x, st.y, 1, 1);
         ctx.fillStyle = 'rgba(170, 245, 255, 0.7)';
@@ -4204,22 +4290,31 @@
       }
     }
 
-    // Gentle animated falling pixel snowflakes
-    drawSnowflakesOverlay(ctx, 0.85);
+    // Gentle animated falling pixel snowflakes behind logo
+    drawSnowflakesOverlay(ctx, 0.65);
 
-    // 4 Sleek Floating Menu Buttons cleanly inside the open dark polar bay (y=124..216)!
+    // Custom 16-Bit PENGUIN PANIC 3-Penguin Logo (188x132 transparent PNG, crisp pixel bob!)
+    if (imgReady(assets.stages.logo)) {
+      var lw = assets.stages.logo.width || 188;
+      var lh = assets.stages.logo.height || 132;
+      var lx = Math.round((W - lw) / 2);
+      var ly = Math.round(3 + Math.sin(t * 2.0) * 1.5);
+      ctx.drawImage(assets.stages.logo, lx, ly, lw, lh);
+    }
+
+    // 4 Sleek Floating Menu Buttons cleanly below the logo (y=138..215, zero overlap!)
     var items = [
       'PLAY 1P VS CPU',
       'PLAY 2P LOCAL',
       'HOW TO PLAY',
       'SETTINGS'
     ];
-    var btnW = 124;
-    var btnH = 19;
+    var btnW = 128;
+    var btnH = 17;
     var bx = Math.round((W - btnW) / 2);
-    var startY = 126;
+    var startY = 138;
     for (var i = 0; i < items.length; i++) {
-      var by = startY + i * 22;
+      var by = startY + i * 20;
       var sel = game.titleIdx === i;
       if (sel) {
         ctx.fillStyle = 'rgba(85, 238, 255, 0.28)';
@@ -4227,13 +4322,13 @@
         fillPanel(ctx, bx, by, btnW, btnH, '#3be4ff', '#ffffff', '#c8ffff');
         ctx.fillStyle = '#18b5d6';
         ctx.fillRect(bx + 1, by + btnH - 3, btnW - 2, 2);
-        drawText(ctx, '▶ ' + items[i], W / 2, by + 6, { align: 'center', color: '#07131e' });
+        drawText(ctx, '▶ ' + items[i], W / 2, by + 5, { align: 'center', color: '#07131e' });
       } else {
         ctx.save();
         ctx.globalAlpha = 0.90;
         fillPanel(ctx, bx, by, btnW, btnH, '#0d1b33', '#355a85', '#234066');
         ctx.restore();
-        drawText(ctx, items[i], W / 2, by + 6, { align: 'center', color: '#e2f1ff', shadow: '#060c18' });
+        drawText(ctx, items[i], W / 2, by + 5, { align: 'center', color: '#e2f1ff', shadow: '#060c18' });
       }
       (function (idx, x0, y0) {
         uiRects.push({
@@ -4612,16 +4707,16 @@
       drawText(ctx, st.tag, cx + cardW / 2, cardY + 7, { align: 'center', color: PALETTE.muted });
       drawText(ctx, st.name, cx + cardW / 2, cardY + 18, { align: 'center', color: '#ffffff', shadow: '#070c18' });
 
-      // Live Miniature Stage Thumbnail (80x60) WITH live mini platform layout!
+      // Live Miniature Stage Thumbnail (80x60) using crisp 160x120 custom arena preview!
       var tx = cx + 6;
       var ty = cardY + 30;
       var tw = 80;
       var th = 60;
       ctx.fillStyle = PALETTE.outline;
       ctx.fillRect(tx - 1, ty - 1, tw + 2, th + 2);
-      var stImg = assets.stages[st.id];
-      if (imgReady(stImg)) {
-        ctx.drawImage(stImg, 0, 0, W, H, tx, ty, tw, th);
+      var stThumb = (assets.stageThumbs && assets.stageThumbs[st.id]) || assets.stages[st.id];
+      if (imgReady(stThumb)) {
+        ctx.drawImage(stThumb, 0, 0, stThumb.width, stThumb.height, tx, ty, tw, th);
       } else {
         ctx.fillStyle = '#0d1b33';
         ctx.fillRect(tx, ty, tw, th);
@@ -4867,15 +4962,17 @@
       shakeY = Math.round((Math.random() - 0.5) * 2 * game.shakeMag);
     }
 
-    // 1. PIXEL-EXACT 1:1 320x240 STAGE BACKDROP (ZERO FRACTIONAL SCALING = ZERO MOIRE / MIXELS!)
-    ctx.fillStyle = '#040b18';
+    // 1. AMBIENT STAGE SKY / ABYSS BACKDROP
+    ctx.fillStyle = stage.bgColor || '#040b18';
     ctx.fillRect(0, 0, W, H);
-    if (imgReady(stageImg)) {
-      var bx = Math.round(shakeX * 0.35);
-      var by = Math.round(shakeY * 0.35);
-      ctx.drawImage(stageImg, 0, 0, W, H, bx, by, W, H);
-    } else {
-      drawStarrySky(ctx, t);
+    if (!stage.customArt) {
+      if (imgReady(stageImg)) {
+        var bx = Math.round(shakeX * 0.35);
+        var by = Math.round(shakeY * 0.35);
+        ctx.drawImage(stageImg, 0, 0, W, H, bx, by, W, H);
+      } else {
+        drawStarrySky(ctx, t);
+      }
     }
 
     // Low Gravity Aurora Sky Intensifier!
@@ -4897,14 +4994,19 @@
     ctx.scale(game.cam.zoom, game.cam.zoom);
     ctx.translate(-game.cam.x, -game.cam.y);
 
+    // Custom Hand-Drawn World-Space Arena Map (660x350 pixel-locked to platform hitboxes!)
+    if (stage.customArt && imgReady(stageImg)) {
+      ctx.drawImage(stageImg, 0, 0, WORLD_W, WORLD_H);
+    }
+
     // Subtle open-sea water horizon & animated polar ripples in world space
-    ctx.fillStyle = 'rgba(7, 22, 46, 0.72)';
+    ctx.fillStyle = stage.customArt ? 'rgba(14, 34, 58, 0.42)' : 'rgba(7, 22, 46, 0.72)';
     ctx.fillRect(-260, SEA_Y, WORLD_W + 520, 240);
-    ctx.fillStyle = 'rgba(85, 220, 255, 0.35)';
+    ctx.fillStyle = stage.customArt ? 'rgba(180, 236, 255, 0.34)' : 'rgba(85, 220, 255, 0.35)';
     ctx.fillRect(-260, SEA_Y, WORLD_W + 520, 2);
     for (var wy = SEA_Y + 6; wy < SEA_Y + 70; wy += 8) {
       var wShift = Math.round(Math.sin(t * 2.4 + wy * 0.3) * 10);
-      ctx.fillStyle = 'rgba(72, 168, 224, 0.28)';
+      ctx.fillStyle = 'rgba(120, 200, 240, 0.24)';
       for (var wx = -120; wx < WORLD_W + 120; wx += 74) {
         ctx.fillRect(wx + wShift, wy, 28, 1);
       }
@@ -4925,9 +5027,9 @@
       ctx.fillRect(ARENA_CX - 3, finY + 1, 6, 7);
     }
 
-    // Custom Crisp 16-Bit Themed Platforms (EXACT hitbox match!)
+    // Custom Crisp 16-Bit Themed Platforms / Custom-Art Live State Overlays (EXACT hitbox match!)
     for (var pli = 0; pli < stage.platforms.length; pli++) {
-      drawStagePlatform(ctx, stage.platforms[pli], stage.theme, game.platformStates[pli], t);
+      drawStagePlatform(ctx, stage.platforms[pli], stage.theme, game.platformStates[pli], t, !!stage.customArt);
     }
     // Movable Push Floe in Broken Floe center channel (reads exact live physics position!)
     if (game.pushFloe) {
