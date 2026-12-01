@@ -495,6 +495,7 @@
   var assets = {
     stages: {},
     stageThumbs: {},
+    ui: {},
     sprites: {},
     portraits: {},
     weapons: {},
@@ -525,6 +526,16 @@
     for (var i = 0; i < STAGES.length; i++) {
       queueImage(assets.stages, STAGES[i].id, 'assets/stages/' + STAGES[i].id + '.png?v=30');
       queueImage(assets.stageThumbs, STAGES[i].id, 'assets/stages/thumb-' + STAGES[i].id + '.png?v=30');
+    }
+    var uiKeys = [
+      'portrait-big-agile', 'portrait-big-heavy', 'portrait-big-high-jumper', 'portrait-big-random',
+      'tile-agile', 'tile-heavy', 'tile-high-jumper', 'tile-random',
+      'vs-badge', 'howto-title',
+      'icon-orca', 'icon-blizzard', 'icon-goldfish', 'icon-crackice', 'icon-aurora',
+      'charsel-bg', 'howto-forest-bg'
+    ];
+    for (var ui = 0; ui < uiKeys.length; ui++) {
+      queueImage(assets.ui, uiKeys[ui], 'assets/ui/' + uiKeys[ui] + '.png?v=31');
     }
     var teams = ['p1', 'p2'];
     var stateNames = Object.keys(ANIM_STATES);
@@ -3478,11 +3489,14 @@
 
     if (game.screen === 'CHAR_SELECT') {
       var cs = game.charSel;
+      var rosterCount = CLASSES.length + 1; // 3 Penguins + 1 Random (?) slot!
       if (cs.launchTimer > 0) {
         cs.launchTimer -= dt;
         if (cs.launchTimer <= 0) {
-          game.p1Class = CLASSES[cs.p1Idx].id;
-          game.p2Class = CLASSES[cs.p2Idx].id;
+          var r1 = cs.p1Idx < CLASSES.length ? cs.p1Idx : Math.floor(Math.random() * CLASSES.length);
+          var r2 = cs.p2Idx < CLASSES.length ? cs.p2Idx : Math.floor(Math.random() * CLASSES.length);
+          game.p1Class = CLASSES[r1].id;
+          game.p2Class = CLASSES[r2].id;
           startMatch();
         }
         return;
@@ -3493,8 +3507,8 @@
         return;
       }
       if (!cs.p1Ready) {
-        if (wasPressed('a')) { cs.p1Idx = (cs.p1Idx + 2) % 3; audio.uiMove(); }
-        else if (wasPressed('d')) { cs.p1Idx = (cs.p1Idx + 1) % 3; audio.uiMove(); }
+        if (wasPressed('a')) { cs.p1Idx = (cs.p1Idx + rosterCount - 1) % rosterCount; audio.uiMove(); }
+        else if (wasPressed('d')) { cs.p1Idx = (cs.p1Idx + 1) % rosterCount; audio.uiMove(); }
         else if (anyPressed(['c', 'Enter', 'Space'])) {
           cs.p1Ready = true;
           audio.uiConfirm();
@@ -3504,16 +3518,16 @@
         audio.uiCancel();
       }
       if (game.mode === '1p') {
-        if (wasPressed('ArrowLeft')) { cs.p2Idx = (cs.p2Idx + 2) % 3; audio.uiMove(); }
-        else if (wasPressed('ArrowRight')) { cs.p2Idx = (cs.p2Idx + 1) % 3; audio.uiMove(); }
+        if (wasPressed('ArrowLeft')) { cs.p2Idx = (cs.p2Idx + rosterCount - 1) % rosterCount; audio.uiMove(); }
+        else if (wasPressed('ArrowRight')) { cs.p2Idx = (cs.p2Idx + 1) % rosterCount; audio.uiMove(); }
         if (cs.p1Ready) {
           cs.p2Ready = true;
           cs.launchTimer = 0.45;
         }
       } else {
         if (!cs.p2Ready) {
-          if (wasPressed('ArrowLeft')) { cs.p2Idx = (cs.p2Idx + 2) % 3; audio.uiMove(); }
-          else if (wasPressed('ArrowRight')) { cs.p2Idx = (cs.p2Idx + 1) % 3; audio.uiMove(); }
+          if (wasPressed('ArrowLeft')) { cs.p2Idx = (cs.p2Idx + rosterCount - 1) % rosterCount; audio.uiMove(); }
+          else if (wasPressed('ArrowRight')) { cs.p2Idx = (cs.p2Idx + 1) % rosterCount; audio.uiMove(); }
           else if (wasPressed('[')) { cs.p2Ready = true; audio.uiConfirm(); }
         } else if (wasPressed(']')) {
           cs.p2Ready = false;
@@ -4353,28 +4367,156 @@
     drawText(ctx, 'V2.0 · ' + settings.lives + ' LIVES', W - 7, H - 11, { align: 'right', color: PALETTE.gold });
   }
 
-  function renderHowToPlay(ctx) {
-    var t = game.time;
-    // Full-bleed scenic Antarctic background to y=0 (ZERO black header bar!)
-    drawScenicMenuBg(ctx, 'basic', 0.62);
+  // Helper: Retro Ivory/Cream Bevelled Keycap (matching Snowy Timber How-To-Play reference!)
+  function drawCreamKeycap(ctx, label, x, y, w) {
+    var kw = w || Math.max(16, measureText(label, 1) + 8);
+    var kh = 13;
+    ctx.fillStyle = '#120b07';
+    ctx.fillRect(x - 1, y - 1, kw + 2, kh + 2);
+    ctx.fillStyle = '#d4c6ae';
+    ctx.fillRect(x, y, kw, kh);
+    ctx.fillStyle = '#f4ecd8';
+    ctx.fillRect(x + 1, y + 1, kw - 2, kh - 3);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x + 1, y + 1, kw - 2, 1);
+    ctx.fillStyle = '#9c8c72';
+    ctx.fillRect(x, y + kh - 2, kw, 2);
+    drawText(ctx, label, x + Math.floor(kw / 2), y + 3, { align: 'center', color: '#1b110b' });
+  }
+
+  // Helper: Puffy 16-bit Pixel Snowdrift Cap + Optional Tiny Icicles
+  function drawSnowDrift(ctx, x, y, w, h, withIcicles) {
+    ctx.fillStyle = '#162538';
+    ctx.fillRect(x - 1, y + 1, w + 2, h);
+    ctx.fillRect(x + 1, y - 1, w - 2, h + 2);
+    ctx.fillStyle = '#9dc8e6';
+    ctx.fillRect(x, y + Math.max(2, h - 2), w, 2);
+    ctx.fillStyle = '#d8f1ff';
+    ctx.fillRect(x, y + 1, w, Math.max(1, h - 2));
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x + 2, y, Math.max(2, w - 4), Math.max(1, h - 3));
+    if (withIcicles) {
+      for (var ix = x + 4; ix < x + w - 4; ix += 11) {
+        var il = ((ix * 7) % 3) + 3;
+        ctx.fillStyle = '#162538';
+        ctx.fillRect(ix - 1, y + h, 4, il);
+        ctx.fillStyle = '#8ad2f2';
+        ctx.fillRect(ix, y + h, 2, il);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(ix, y + h, 1, Math.max(1, il - 1));
+      }
+    }
+  }
+
+  // Helper: Snowy Wooden Timber Board Frame shared by BOTH How-To-Play tabs!
+  function drawTimberBoardFrame(ctx) {
+    // Snowy Pine Forest Backdrop
+    if (imgReady(assets.ui['howto-forest-bg'])) {
+      ctx.drawImage(assets.ui['howto-forest-bg'], 0, 0, W, H);
+    } else {
+      drawScenicMenuBg(ctx, 'basic', 0.62);
+    }
     drawSnowflakesOverlay(ctx, 0.45);
 
-    // Bold Frameless Floating Title
-    drawFloatingTitle(ctx, 'HOW TO PLAY', W / 2, 5, { scale: 2, align: 'center' });
+    // Main Wooden Board Outer Frame (x=14..306, y=14..156)
+    // Top Horizontal Beam (x=6..314, y=13..24)
+    ctx.fillStyle = '#120a06';
+    ctx.fillRect(5, 12, 310, 13);
+    ctx.fillStyle = '#5c3f2e';
+    ctx.fillRect(6, 13, 308, 11);
+    ctx.fillStyle = '#73503b';
+    ctx.fillRect(7, 14, 306, 3);
+    ctx.fillStyle = '#3d271c';
+    ctx.fillRect(6, 21, 308, 3);
+    // Horizontal wood grain marks on top beam
+    ctx.fillStyle = '#472f22';
+    ctx.fillRect(24, 17, 44, 1);
+    ctx.fillRect(248, 18, 48, 1);
 
-    // 2 Switchable Tabs: [ 1. CONTROLS & SKILLS ]  [ 2. 7 GUNS & SURPRISES ]
-    var tabY = 23;
+    // Left & Right Vertical Timber Posts (x=13..22 and x=298..307, y=24..154)
+    ctx.fillStyle = '#120a06';
+    ctx.fillRect(12, 23, 11, 134);
+    ctx.fillRect(297, 23, 11, 134);
+    ctx.fillStyle = '#553929';
+    ctx.fillRect(13, 24, 9, 132);
+    ctx.fillRect(298, 24, 9, 132);
+    ctx.fillStyle = '#6e4b37';
+    ctx.fillRect(14, 24, 2, 132);
+    ctx.fillRect(299, 24, 2, 132);
+    ctx.fillStyle = '#362218';
+    ctx.fillRect(20, 24, 2, 132);
+    ctx.fillRect(305, 24, 2, 132);
+
+    // Warm Dark Timber Board Interior (x=22..298, y=24..154)
+    ctx.fillStyle = '#140c08';
+    ctx.fillRect(21, 24, 278, 131);
+    ctx.fillStyle = '#241812';
+    ctx.fillRect(22, 25, 276, 129);
+    // Subtle horizontal wooden plank grooves inside board
+    for (var plY = 41; plY < 152; plY += 16) {
+      ctx.fillStyle = '#1b110c';
+      ctx.fillRect(22, plY, 276, 1);
+      ctx.fillStyle = '#2d1e17';
+      ctx.fillRect(22, plY + 1, 276, 1);
+    }
+
+    // Coiled Rope Wraps on Upper-Left & Upper-Right Beams (signature cabin charm!)
+    var ropeCoords = [
+      [15, 26, 9, 3], [14, 30, 10, 3], [15, 34, 9, 3], [11, 38, 4, 14],
+      [296, 26, 9, 3], [297, 30, 10, 3], [296, 34, 9, 3], [306, 38, 4, 12]
+    ];
+    for (var ri = 0; ri < ropeCoords.length; ri++) {
+      var rc = ropeCoords[ri];
+      ctx.fillStyle = '#1a100a';
+      ctx.fillRect(rc[0] - 1, rc[1] - 1, rc[2] + 2, rc[3] + 2);
+      ctx.fillStyle = '#8b684c';
+      ctx.fillRect(rc[0], rc[1], rc[2], rc[3]);
+      ctx.fillStyle = '#b48d6a';
+      ctx.fillRect(rc[0], rc[1], Math.max(1, rc[2] - 2), 1);
+    }
+
+    // Thick Puffy Snowdrifts resting on Top Beam Left & Right Corners + Icicles!
+    drawSnowDrift(ctx, 8, 9, 54, 6, true);
+    drawSnowDrift(ctx, 256, 9, 56, 6, true);
+
+    // Extracted Crisp Icicle HOW TO PLAY Header centered across top beam!
+    if (imgReady(assets.ui['howto-title'])) {
+      var hti = assets.ui['howto-title'];
+      ctx.drawImage(hti, Math.round((W - hti.width) / 2), 1);
+    } else {
+      drawFloatingTitle(ctx, 'HOW TO PLAY', W / 2, 4, { scale: 2, align: 'center' });
+    }
+  }
+
+  function renderHowToPlay(ctx) {
+    var t = game.time;
+    drawTimberBoardFrame(ctx);
+
+    // 2 Switchable Timber / Frosty Tabs inside top of board (y=26..40)
+    var tabY = 26;
     var tabH = 14;
-    var t0X = 14, t0W = 142;
-    var t1X = 164, t1W = 142;
+    var t0X = 25, t0W = 132;
+    var t1X = 163, t1W = 132;
 
     var tab0Sel = game.howToTab === 0;
-    fillPanel(ctx, t0X, tabY, t0W, tabH, tab0Sel ? PALETTE.cyan : '#101d34', tab0Sel ? '#ffffff' : '#35547a');
-    drawText(ctx, '1. CONTROLS & SKILLS', t0X + t0W / 2, tabY + 4, { align: 'center', color: tab0Sel ? '#07131e' : '#bfd4eb' });
+    if (tab0Sel) {
+      fillPanel(ctx, t0X, tabY, t0W, tabH, '#3f84ab', '#d8f6ff', '#6cb6db');
+      drawText(ctx, '1. CONTROLS & SKILLS', t0X + t0W / 2, tabY + 4, { align: 'center', color: '#ffffff', shadow: '#16354a' });
+      drawSnowDrift(ctx, t0X + 4, tabY - 2, 26, 3, false);
+    } else {
+      fillPanel(ctx, t0X, tabY, t0W, tabH, '#2f1f16', '#5a3f2d', '#402b1f');
+      drawText(ctx, '1. CONTROLS & SKILLS', t0X + t0W / 2, tabY + 4, { align: 'center', color: '#c4b4a2' });
+    }
 
     var tab1Sel = game.howToTab === 1;
-    fillPanel(ctx, t1X, tabY, t1W, tabH, tab1Sel ? PALETTE.gold : '#101d34', tab1Sel ? '#fff4bb' : '#35547a');
-    drawText(ctx, '2. 7 GUNS & SURPRISES', t1X + t1W / 2, tabY + 4, { align: 'center', color: tab1Sel ? '#1c1102' : '#bfd4eb' });
+    if (tab1Sel) {
+      fillPanel(ctx, t1X, tabY, t1W, tabH, '#3f84ab', '#d8f6ff', '#6cb6db');
+      drawText(ctx, '2. 7 GUNS & SURPRISES', t1X + t1W / 2, tabY + 4, { align: 'center', color: '#ffffff', shadow: '#16354a' });
+      drawSnowDrift(ctx, t1X + t1W - 32, tabY - 2, 28, 3, false);
+    } else {
+      fillPanel(ctx, t1X, tabY, t1W, tabH, '#2f1f16', '#5a3f2d', '#402b1f');
+      drawText(ctx, '2. 7 GUNS & SURPRISES', t1X + t1W / 2, tabY + 4, { align: 'center', color: '#c4b4a2' });
+    }
 
     uiRects.push({
       x: t0X, y: tabY, w: t0W, h: tabH,
@@ -4386,15 +4528,27 @@
     });
 
     if (game.howToTab === 0) {
-      // TAB 1: CONTROLS & PENGUIN SIGNATURE SKILLS
-      var p1X = 10, p2X = 164, py = 43, pw = 146, ph = 98;
-      fillPanel(ctx, p1X, py, pw, ph, 'rgba(13, 25, 46, 0.90)', PALETTE.cyan, '#224468');
-      fillPanel(ctx, p2X, py, pw, ph, 'rgba(13, 25, 46, 0.90)', PALETTE.coral, '#552b28');
+      // TAB 1: CONTROLS & PENGUIN SIGNATURE SKILLS (Snowy Timber Style!)
+      var p1X = 24, p2X = 164, py = 44;
 
-      fillPanel(ctx, p1X + 42, py - 4, 62, 10, PALETTE.cyan, '#ffffff');
-      drawText(ctx, '▼ P1 CYAN', p1X + 73, py - 2, { align: 'center', color: '#07131e' });
-      fillPanel(ctx, p2X + 40, py - 4, 66, 10, PALETTE.coral, '#ffddcc');
-      drawText(ctx, '■ P2 CORAL', p2X + 73, py - 2, { align: 'center', color: '#1f0805' });
+      // Center wooden pillar divider between 1P & 2P columns
+      ctx.fillStyle = '#120a06';
+      ctx.fillRect(157, 42, 6, 108);
+      ctx.fillStyle = '#4e3425';
+      ctx.fillRect(158, 42, 4, 108);
+      ctx.fillStyle = '#694734';
+      ctx.fillRect(158, 42, 1, 108);
+
+      // 1P CYAN & 2P CORAL frosted header ribbons with snow accents
+      drawSnowDrift(ctx, p1X + 4, py + 2, 24, 4, true);
+      drawSnowDrift(ctx, p1X + 104, py + 2, 24, 4, true);
+      fillPanel(ctx, p1X + 26, py, 80, 12, '#3d98be', '#d8f6ff', '#6cc8ea');
+      drawText(ctx, '▼ 1P CYAN', p1X + 66, py + 3, { align: 'center', color: '#071824' });
+
+      drawSnowDrift(ctx, p2X + 4, py + 2, 24, 4, true);
+      drawSnowDrift(ctx, p2X + 104, py + 2, 24, 4, true);
+      fillPanel(ctx, p2X + 26, py, 80, 12, '#c86843', '#ffdfc4', '#e58860');
+      drawText(ctx, '■ 2P CORAL', p2X + 66, py + 3, { align: 'center', color: '#210a04' });
 
       var p1Rows = [
         ['MOVE/JUMP', ['A/D', 'W']],
@@ -4410,163 +4564,178 @@
         ['SLIDE/SLAM',['DN+]']],
         ['SKILL/NOOT',['DN+[', '/']]
       ];
+
       for (var i = 0; i < 5; i++) {
-        var ry = py + 11 + i * 17;
-        drawText(ctx, p1Rows[i][0], p1X + 6, ry + 3, { color: PALETTE.text });
+        var ry = py + 16 + i * 17;
+        drawText(ctx, p1Rows[i][0], p1X + 4, ry + 3, { color: '#f5efe2', shadow: '#140c08' });
         var k1 = p1Rows[i][1];
         if (k1.length === 2) {
-          drawKeycap(ctx, k1[0], p1X + 82, ry, 28);
-          drawKeycap(ctx, k1[1], p1X + 114, ry, 25);
+          drawCreamKeycap(ctx, k1[0], p1X + 67, ry, 30);
+          drawCreamKeycap(ctx, k1[1], p1X + 101, ry, 26);
         } else {
-          drawKeycap(ctx, k1[0], p1X + 98, ry, 36);
+          drawCreamKeycap(ctx, k1[0], p1X + 75, ry, 46);
         }
 
-        drawText(ctx, p2Rows[i][0], p2X + 6, ry + 3, { color: PALETTE.text });
+        drawText(ctx, p2Rows[i][0], p2X + 4, ry + 3, { color: '#f5efe2', shadow: '#140c08' });
         var k2 = p2Rows[i][1];
         if (k2.length === 2) {
-          drawKeycap(ctx, k2[0], p2X + 80, ry, 32);
-          drawKeycap(ctx, k2[1], p2X + 116, ry, 24);
+          drawCreamKeycap(ctx, k2[0], p2X + 65, ry, 34);
+          drawCreamKeycap(ctx, k2[1], p2X + 103, ry, 24);
         } else {
-          drawKeycap(ctx, k2[0], p2X + 96, ry, 40);
+          drawCreamKeycap(ctx, k2[0], p2X + 75, ry, 46);
         }
       }
 
-      // 4 Live Animated Penguin Gimmick Cards!
-      var gy = 146;
+      // Lower Timber Tray & Snowy Ledge behind 4 Live Skill Cards
+      ctx.fillStyle = '#120a06';
+      ctx.fillRect(4, 146, 312, 77);
+      ctx.fillStyle = '#472f22';
+      ctx.fillRect(5, 147, 310, 75);
+      drawSnowDrift(ctx, 4, 143, 62, 6, false);
+      drawSnowDrift(ctx, 134, 143, 52, 6, false);
+      drawSnowDrift(ctx, 254, 143, 62, 6, false);
+
+      // 4 Live Animated Penguin Skill Cards (warm dark timber interior + color-coded frost borders!)
+      var gy = 150;
       var gw = 72;
-      var gh = 72;
+      var gh = 70;
       var gxs = [10, 86, 162, 238];
 
       // Card 1: BELLY SLIDE
-      fillPanel(ctx, gxs[0], gy, gw, gh, 'rgba(11, 22, 42, 0.92)', PALETTE.cyan);
-      drawText(ctx, 'BELLY SLIDE', gxs[0] + gw / 2, gy + 4, { align: 'center', color: PALETTE.cyan });
-      drawPenguinSprite(ctx, 'agile', 'p1', 'slide', t, gxs[0] + gw / 2, gy + 50, 1, 1);
-      drawText(ctx, 'GND ↓+DASH', gxs[0] + gw / 2, gy + 52, { align: 'center', color: '#ffffff' });
-      drawText(ctx, 'BOWLS FOES!', gxs[0] + gw / 2, gy + 61, { align: 'center', color: PALETTE.gold });
+      fillPanel(ctx, gxs[0], gy, gw, gh, '#201610', '#55eeff', '#35667a');
+      drawText(ctx, 'BELLY SLIDE', gxs[0] + gw / 2, gy + 4, { align: 'center', color: '#77eeff' });
+      drawPenguinSprite(ctx, 'agile', 'p1', 'slide', t, gxs[0] + gw / 2, gy + 46, 1, 1);
+      drawText(ctx, 'GND ↓+DASH', gxs[0] + gw / 2, gy + 50, { align: 'center', color: '#ffffff' });
+      drawText(ctx, 'PUSH FLOE!', gxs[0] + gw / 2, gy + 59, { align: 'center', color: PALETTE.gold });
 
       // Card 2: AGILE SNOWBALL
-      fillPanel(ctx, gxs[1], gy, gw, gh, 'rgba(11, 22, 42, 0.92)', '#88eeff');
-      drawText(ctx, 'SNOWBALL', gxs[1] + gw / 2, gy + 4, { align: 'center', color: '#99f4ff' });
-      drawPenguinSprite(ctx, 'agile', 'p1', 'fire', t, gxs[1] + 22, gy + 48, 1, 1);
+      fillPanel(ctx, gxs[1], gy, gw, gh, '#201610', '#77ccff', '#345878');
+      drawText(ctx, 'SNOWBALL', gxs[1] + gw / 2, gy + 4, { align: 'center', color: '#88ddff' });
+      drawPenguinSprite(ctx, 'agile', 'p1', 'fire', t, gxs[1] + 22, gy + 45, 1, 1);
       if (imgReady(assets.vfx.snowball)) {
         var sbf = Math.floor(t * 10) % 2;
         var sbx = gxs[1] + 34 + Math.floor((t * 36) % 24);
-        ctx.drawImage(assets.vfx.snowball, sbf * 12, 0, 12, 12, sbx, gy + 30, 12, 12);
+        ctx.drawImage(assets.vfx.snowball, sbf * 12, 0, 12, 12, sbx, gy + 28, 12, 12);
       }
-      drawText(ctx, 'AGILE ↓+C', gxs[1] + gw / 2, gy + 52, { align: 'center', color: '#ffffff' });
-      drawText(ctx, 'CHILL SLOW', gxs[1] + gw / 2, gy + 61, { align: 'center', color: '#99f4ff' });
+      drawText(ctx, 'AGILE ↓+C', gxs[1] + gw / 2, gy + 50, { align: 'center', color: '#ffffff' });
+      drawText(ctx, 'CHILL SLOW', gxs[1] + gw / 2, gy + 59, { align: 'center', color: '#88ddff' });
 
       // Card 3: HEAVY BELLY SLAM
-      fillPanel(ctx, gxs[2], gy, gw, gh, 'rgba(11, 22, 42, 0.92)', PALETTE.coral);
-      drawText(ctx, 'BELLY SLAM', gxs[2] + gw / 2, gy + 4, { align: 'center', color: PALETTE.coral });
-      drawPenguinSprite(ctx, 'heavy', 'p2', 'fall', t, gxs[2] + gw / 2, gy + 44, -1, 1);
+      fillPanel(ctx, gxs[2], gy, gw, gh, '#201610', '#ff7755', '#783a28');
+      drawText(ctx, 'BELLY SLAM', gxs[2] + gw / 2, gy + 4, { align: 'center', color: '#ff8866' });
+      drawPenguinSprite(ctx, 'heavy', 'p2', 'fall', t, gxs[2] + gw / 2, gy + 42, -1, 1);
       if (imgReady(assets.vfx.shockwave)) {
         var swf = Math.floor(t * 7) % 4;
-        ctx.drawImage(assets.vfx.shockwave, swf * 44, 0, 44, 16, gxs[2] + 14, gy + 33, 44, 16);
+        ctx.drawImage(assets.vfx.shockwave, swf * 44, 0, 44, 16, gxs[2] + 14, gy + 31, 44, 16);
       }
-      drawText(ctx, 'HEAVY AIR', gxs[2] + gw / 2, gy + 52, { align: 'center', color: '#ffffff' });
-      drawText(ctx, 'SHOCKWAVE!', gxs[2] + gw / 2, gy + 61, { align: 'center', color: PALETTE.gold });
+      drawText(ctx, 'HEAVY AIR', gxs[2] + gw / 2, gy + 50, { align: 'center', color: '#ffffff' });
+      drawText(ctx, 'SHOCKWAVE!', gxs[2] + gw / 2, gy + 59, { align: 'center', color: PALETTE.gold });
 
       // Card 4: HIGH JUMPER GALE FLAP
-      fillPanel(ctx, gxs[3], gy, gw, gh, 'rgba(11, 22, 42, 0.92)', '#88ffbb');
-      drawText(ctx, 'GALE FLAP', gxs[3] + gw / 2, gy + 4, { align: 'center', color: '#88ffbb' });
-      drawPenguinSprite(ctx, 'high-jumper', 'p1', 'double_jump', t, gxs[3] + gw / 2, gy + 46, 1, 1);
+      fillPanel(ctx, gxs[3], gy, gw, gh, '#201610', '#b88aff', '#5a4088');
+      drawText(ctx, 'GALE FLAP', gxs[3] + gw / 2, gy + 4, { align: 'center', color: '#cc9eff' });
+      drawPenguinSprite(ctx, 'high-jumper', 'p1', 'double_jump', t, gxs[3] + gw / 2, gy + 44, 1, 1);
       if (imgReady(assets.vfx.gale_gust)) {
         var ggf = Math.floor(t * 9) % 3;
-        ctx.drawImage(assets.vfx.gale_gust, ggf * 36, 0, 36, 28, gxs[3] + 18, gy + 21, 36, 28);
+        ctx.drawImage(assets.vfx.gale_gust, ggf * 36, 0, 36, 28, gxs[3] + 18, gy + 19, 36, 28);
       }
-      drawText(ctx, 'HI-JMP X2', gxs[3] + gw / 2, gy + 52, { align: 'center', color: '#ffffff' });
-      drawText(ctx, 'DEFLECTS!', gxs[3] + gw / 2, gy + 61, { align: 'center', color: PALETTE.gold });
+      drawText(ctx, 'HI-JMP X2', gxs[3] + gw / 2, gy + 50, { align: 'center', color: '#ffffff' });
+      drawText(ctx, 'DEFLECTS!', gxs[3] + gw / 2, gy + 59, { align: 'center', color: PALETTE.gold });
+
+      // Decorative Snow Drifts cleanly tucked outside the card margins (ZERO text overlap!)
+      drawSnowDrift(ctx, 0, 212, 8, 11, false);
+      drawSnowDrift(ctx, 312, 212, 8, 11, false);
     } else {
-      // TAB 2: ALL 7 WEAPONS SHOWCASE + ALL 5 POLAR SURPRISES!
-      var wy0 = 42;
-      var cardW = 148;
-      var cardH = 26;
+      // TAB 2: ALL 7 WEAPONS + ALL 5 POLAR SURPRISES (Snowy Timber Style!)
+      var wy0 = 43;
+      var cardW = 133;
+      var cardH = 24;
       for (var wi = 0; wi < WEAPONS.length; wi++) {
         var w = WEAPONS[wi];
         var col = wi < 4 ? 0 : 1;
         var row = wi < 4 ? wi : (wi - 4);
-        var wx = col === 0 ? 10 : 162;
-        var wy = wy0 + row * 28;
-        fillPanel(ctx, wx, wy, cardW, cardH, 'rgba(12, 24, 44, 0.92)', wi === 0 ? PALETTE.cyan : '#3a5d88');
-        // Weapon pixel sprite
-        drawWeaponSprite(ctx, wi, wx + 15, wy + 13, 1, Math.floor(t * 5 + wi) % 6 === 0, true);
-        // Name + Ammo
-        drawText(ctx, w.name, wx + 30, wy + 4, { color: '#ffffff' });
+        var wx = col === 0 ? 25 : 162;
+        var wy = wy0 + row * 26;
+        fillPanel(ctx, wx, wy, cardW, cardH, '#2b1c14', '#5c4130', '#3d291e');
+        // Crisp 16-bit weapon sprite
+        drawWeaponSprite(ctx, wi, wx + 14, wy + 12, 1, Math.floor(t * 5 + wi) % 6 === 0, true);
+        // Name + Gold Ammo
+        drawText(ctx, w.name, wx + 28, wy + 4, { color: '#ffffff', shadow: '#140b07' });
         var ammoTxt = isFinite(w.ammo) ? ('X' + w.ammo) : '∞';
-        drawText(ctx, ammoTxt, wx + cardW - 5, wy + 4, { align: 'right', color: PALETTE.gold });
-        // KB & Recoil mini bars
-        drawText(ctx, 'KB', wx + 30, wy + 15, { color: PALETTE.cyan });
+        drawText(ctx, ammoTxt, wx + cardW - 4, wy + 4, { align: 'right', color: PALETTE.gold });
+        // KB & RCL pip bars
+        drawText(ctx, 'KB', wx + 28, wy + 14, { color: '#6ad8ee' });
         for (var k = 0; k < 5; k++) {
-          ctx.fillStyle = k < w.kbRating ? PALETTE.cyan : '#1d304e';
-          ctx.fillRect(wx + 44 + k * 4, wy + 16, 3, 5);
+          ctx.fillStyle = k < w.kbRating ? '#55d8f5' : '#403028';
+          ctx.fillRect(wx + 41 + k * 4, wy + 15, 3, 5);
         }
-        drawText(ctx, 'RCL', wx + 68, wy + 15, { color: PALETTE.coral });
+        drawText(ctx, 'RCL', wx + 63, wy + 14, { color: '#e67855' });
         for (var r = 0; r < 5; r++) {
-          ctx.fillStyle = r < w.recoilRating ? PALETTE.coral : '#1d304e';
-          ctx.fillRect(wx + 88 + r * 4, wy + 16, 3, 5);
+          ctx.fillStyle = r < w.recoilRating ? '#ee704b' : '#403028';
+          ctx.fillRect(wx + 83 + r * 4, wy + 15, 3, 5);
         }
-        drawText(ctx, '+' + w.kbPct + '%', wx + cardW - 4, wy + 15, { align: 'right', color: PALETTE.muted });
+        drawText(ctx, '+' + w.kbPct + '%', wx + cardW - 4, wy + 14, { align: 'right', color: '#d8ccb8' });
       }
 
-      // 8th slot in 2x4 grid: KNOCKBACK % EXPLAINER!
-      var kbX = 162, kbY = wy0 + 3 * 28;
-      fillPanel(ctx, kbX, kbY, cardW, cardH, 'rgba(34, 22, 12, 0.92)', PALETTE.gold);
-      drawText(ctx, 'KNOCKBACK % METER', kbX + 6, kbY + 4, { color: PALETTE.gold });
-      drawText(ctx, '0%→180% SCALES LAUNCH!', kbX + 6, kbY + 15, { color: '#ffeec2' });
+      // 8th slot: Gold-bordered KNOCKBACK % METER callout box!
+      var kbX = 162, kbY = wy0 + 3 * 26;
+      fillPanel(ctx, kbX, kbY, cardW, cardH, '#362411', PALETTE.gold, '#6b4c1d');
+      drawText(ctx, 'KNOCKBACK % METER', kbX + 5, kbY + 4, { color: PALETTE.gold });
+      drawText(ctx, '0%→180% LAUNCH!', kbX + 5, kbY + 14, { color: '#fff2cc' });
 
-      // Bottom Strip: ALL 5 POLAR SURPRISES!
-      var sy = 158;
-      var sh = 61;
-      fillPanel(ctx, 6, sy, 308, sh, 'rgba(10, 20, 38, 0.92)', '#4c76a8');
-      drawText(ctx, '5 MID-MATCH POLAR SURPRISES', W / 2, sy + 4, { align: 'center', color: PALETTE.gold });
+      // Lower Snowy Timber Trough: 5 MID-MATCH POLAR SURPRISES!
+      ctx.fillStyle = '#120a06';
+      ctx.fillRect(4, 154, 312, 70);
+      ctx.fillStyle = '#472f22';
+      ctx.fillRect(5, 155, 310, 68);
+      drawSnowDrift(ctx, 2, 151, 34, 6, false);
+      drawSnowDrift(ctx, 266, 151, 52, 6, false);
+
+      // Header tab tucked cleanly on top-left snowbank
+      fillPanel(ctx, 14, 148, 174, 12, '#1d130e', '#5a3f2d');
+      drawText(ctx, '5 MID-MATCH POLAR SURPRISES', 101, 151, { align: 'center', color: '#ffffff' });
 
       var evs = [
-        { name: 'ORCA', desc: 'LEAPS GAP', col: PALETTE.cyan },
-        { name: 'BLIZZARD', desc: 'WIND PUSH', col: '#99f4ff' },
-        { name: 'GOLD FISH', desc: '1.8X ROF', col: PALETTE.gold },
-        { name: 'CRACK ICE', desc: 'SHATTERS', col: PALETTE.coral },
-        { name: 'AURORA', desc: 'LOW GRAV', col: '#88ffbb' }
+        { name: 'ORCA',      desc: 'LEAPS GAP', col: '#55eeff', icon: 'icon-orca' },
+        { name: 'BLIZZARD',  desc: 'WIND PUSH', col: '#7ec4ff', icon: 'icon-blizzard' },
+        { name: 'GOLD FISH', desc: '1.8X ROF',  col: '#ffd655', icon: 'icon-goldfish' },
+        { name: 'CRACK ICE', desc: 'SHATTERS',  col: '#ff6e5a', icon: 'icon-crackice' },
+        { name: 'AURORA',    desc: 'LOW GRAV',  col: '#77ee88', icon: 'icon-aurora' }
       ];
       for (var ei = 0; ei < 5; ei++) {
-        var ex = 11 + ei * 60;
-        var ey = sy + 15;
-        fillPanel(ctx, ex, ey, 58, 42, '#10203a', evs[ei].col);
-        // Tiny iconic pixel art per event
-        if (ei === 0 && imgReady(assets.vfx.orca)) {
-          ctx.drawImage(assets.vfx.orca, 0, 0, 56, 32, ex + 12, ey + 3, 34, 19);
-        } else if (ei === 1) {
-          ctx.fillStyle = '#99f4ff';
-          ctx.fillRect(ex + 11, ey + 8, 28, 2);
-          ctx.fillRect(ex + 17, ey + 13, 28, 2);
-          ctx.fillRect(ex + 9, ey + 18, 22, 2);
-        } else if (ei === 2 && imgReady(assets.vfx.golden_crate_idle)) {
-          ctx.drawImage(assets.vfx.golden_crate_idle, ex + 21, ey + 5, 16, 15);
-        } else if (ei === 3) {
-          ctx.fillStyle = '#77d6f7'; ctx.fillRect(ex + 11, ey + 10, 36, 7);
-          ctx.fillStyle = '#ffffff'; ctx.fillRect(ex + 11, ey + 10, 36, 2);
-          ctx.fillStyle = PALETTE.coral;
-          ctx.fillRect(ex + 27, ey + 10, 2, 4); ctx.fillRect(ex + 29, ey + 14, 2, 3);
-        } else if (ei === 4) {
-          ctx.fillStyle = '#55ffbb'; ctx.fillRect(ex + 10, ey + 7, 38, 4);
-          ctx.fillStyle = '#aa77ff'; ctx.fillRect(ex + 14, ey + 11, 32, 4);
-          ctx.fillStyle = '#55eeff'; ctx.fillRect(ex + 12, ey + 15, 34, 3);
+        var ex = 10 + ei * 61;
+        var ey = 162;
+        var ew = 58;
+        var eh = 58;
+        fillPanel(ctx, ex, ey, ew, eh, '#201610', evs[ei].col, '#3b291e');
+        drawText(ctx, evs[ei].name, ex + ew / 2, ey + 4, { align: 'center', color: evs[ei].col });
+        var icImg = assets.ui[evs[ei].icon];
+        if (imgReady(icImg)) {
+          ctx.drawImage(icImg, Math.round(ex + (ew - icImg.width) / 2), Math.round(ey + 16 + (19 - icImg.height) / 2));
         }
-        drawText(ctx, evs[ei].name, ex + 29, ey + 24, { align: 'center', color: '#ffffff' });
-        drawText(ctx, evs[ei].desc, ex + 29, ey + 33, { align: 'center', color: evs[ei].col });
+        drawText(ctx, evs[ei].name, ex + ew / 2, ey + 38, { align: 'center', color: '#ffffff' });
+        drawText(ctx, evs[ei].desc, ex + ew / 2, ey + 47, { align: 'center', color: evs[ei].col });
       }
+
+      // Snowdrifts tucked cleanly outside left & right card borders (ZERO text overlap!)
+      drawSnowDrift(ctx, 0, 213, 8, 10, false);
+      drawSnowDrift(ctx, 312, 213, 8, 10, false);
     }
 
-    // Footer + clickable Back button
-    ctx.fillStyle = 'rgba(6, 12, 24, 0.85)';
-    ctx.fillRect(0, H - 16, W, 16);
-    ctx.fillStyle = '#284569';
-    ctx.fillRect(0, H - 16, W, 1);
-    drawText(ctx, 'A/D SWITCH TAB   [C] BACK', 8, H - 11, { color: PALETTE.cyan });
-    drawText(ctx, 'ESC PAUSE IN MATCH', W - 8, H - 11, { align: 'right', color: PALETTE.muted });
+    // Crisp Dark Footer Strip matching reference (zero right-edge clip!)
+    ctx.fillStyle = '#070d18';
+    ctx.fillRect(0, H - 15, W, 15);
+    ctx.fillStyle = '#263a54';
+    ctx.fillRect(0, H - 15, W, 1);
+    drawText(ctx, 'A/D', 6, H - 11, { color: PALETTE.gold });
+    drawText(ctx, 'SWITCH TAB', 27, H - 11, { color: '#ffffff' });
+    drawText(ctx, '[C]', 126, H - 11, { color: PALETTE.gold });
+    drawText(ctx, 'BACK', 147, H - 11, { color: '#ffffff' });
+    drawText(ctx, 'PAUSE IN MATCH', W - 6, H - 11, { align: 'right', color: '#d8e8f8' });
+    drawText(ctx, 'ESC', W - 94, H - 11, { align: 'right', color: PALETTE.gold });
 
     uiRects.push({
-      x: 0, y: H - 18, w: 170, h: 18,
+      x: 118, y: H - 18, w: 68, h: 18,
       onClick: function () { audio.uiCancel(); game.screen = 'TITLE'; }
     });
   }
@@ -4800,90 +4969,207 @@
     }
   }
 
+  // Helper: Frosted Ice-Steel Fighter Portrait Frame with Dripping Corner Icicles!
+  function drawFrostedPortraitBox(ctx, x, y, size, imgKey, flipX, accentCol, isReady) {
+    // Outer shadow + frosted steel-ice border
+    ctx.fillStyle = '#07101f';
+    ctx.fillRect(x - 1, y - 1, size + 2, size + 2);
+    ctx.fillStyle = isReady ? accentCol : '#7ba6c8';
+    ctx.fillRect(x, y, size, size);
+    ctx.fillStyle = isReady ? '#ffffff' : '#d6f2ff';
+    ctx.fillRect(x + 1, y + 1, size - 2, 2);
+    ctx.fillStyle = '#244060';
+    ctx.fillRect(x + 2, y + 2, size - 4, size - 4);
+    ctx.fillStyle = '#0c182c';
+    ctx.fillRect(x + 4, y + 4, size - 8, size - 8);
+
+    // Draw crisp 64x64 portrait inside (x+5, y+5, size-10)
+    var pImg = assets.ui[imgKey];
+    var inner = size - 10;
+    if (imgReady(pImg)) {
+      ctx.save();
+      if (flipX) {
+        ctx.translate(x + 5 + inner, y + 5);
+        ctx.scale(-1, 1);
+        ctx.drawImage(pImg, 0, 0, inner, inner);
+      } else {
+        ctx.drawImage(pImg, x + 5, y + 5, inner, inner);
+      }
+      ctx.restore();
+    }
+
+    // Crisp icy corner rivets + tiny hanging pixel icicles at top corners!
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x + 2, y + 2, 11, 2);
+    ctx.fillRect(x + size - 13, y + 2, 11, 2);
+    // Tiny hanging icicles left & right top inner corners
+    var iciclePts = [x + 5, x + 9, x + size - 10, x + size - 6];
+    for (var ii = 0; ii < iciclePts.length; ii++) {
+      var il = ii % 2 === 0 ? 5 : 3;
+      ctx.fillStyle = '#a8e4ff';
+      ctx.fillRect(iciclePts[ii], y + 4, 2, il);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(iciclePts[ii], y + 4, 1, il - 1);
+    }
+    if (isReady) {
+      fillPanel(ctx, x + Math.floor(size / 2) - 22, y + size - 11, 44, 10, accentCol, '#ffffff');
+      drawText(ctx, '✓ READY', x + Math.floor(size / 2), y + size - 9, { align: 'center', color: '#07131e' });
+    }
+  }
+
   function renderCharSelect(ctx) {
     var t = game.time;
     var cs = game.charSel;
     var stage = STAGE_MAP[game.stageId] || STAGES[0];
-    // Full-bleed scenic stage backdrop bleeding cleanly to y=0 (ZERO black header bar!)
-    drawScenicMenuBg(ctx, stage.id, 0.50);
-    drawSnowflakesOverlay(ctx, 0.45);
+    var roster = [
+      { key: 'agile',       shortName: 'AGILE',     fullName: 'AGILE',     stats: CLASSES[0].stats, sk1: '↓+C SNOWBALL', sk2: '↓+V SLIDE' },
+      { key: 'heavy',       shortName: 'HEAVY',     fullName: 'HEAVY',     stats: CLASSES[1].stats, sk1: 'AIR ↓+V SLAM', sk2: '↓+V SLIDE' },
+      { key: 'high-jumper', shortName: 'HI-JUMPER', fullName: 'HI-JUMPER', stats: CLASSES[2].stats, sk1: 'X2 GALE FLAP', sk2: 'GLIDE+SLIDE' },
+      { key: 'random',      shortName: 'RANDOM',    fullName: 'RANDOM ?',  stats: null,             sk1: 'MYSTERY PICK', sk2: 'SURPRISE!' }
+    ];
 
-    // Bold Frameless Floating Title + compact floating stage badge!
-    drawFloatingTitle(ctx, 'CHOOSE PENGUIN', 11, 7, { scale: 2, align: 'left' });
-    fillPanel(ctx, 214, 7, 97, 14, 'rgba(14, 28, 52, 0.90)', PALETTE.cyan);
-    drawText(ctx, stage.name, 262, 11, { align: 'center', color: PALETTE.cyan });
+    var p1R = roster[cs.p1Idx] || roster[0];
+    var p2R = roster[cs.p2Idx] || roster[1];
+    var isMirror = cs.p1Idx < 3 && cs.p1Idx === cs.p2Idx;
 
-    // 3 Class Cards
-    var cardW = 94;
-    var cardH = 120;
-    var cardY = 32;
-    var xs = [9, 113, 217];
-    var isMirror = cs.p1Idx === cs.p2Idx;
+    // 1. Starry Snowy Alpine Peak Backdrop (matching Fighter VS mockup!)
+    if (imgReady(assets.ui['charsel-bg'])) {
+      ctx.drawImage(assets.ui['charsel-bg'], 0, 0, W, H);
+    } else {
+      drawScenicMenuBg(ctx, stage.id, 0.50);
+    }
+    drawSnowflakesOverlay(ctx, 0.35);
 
-    for (var i = 0; i < CLASSES.length; i++) {
-      var cls = CLASSES[i];
-      var cx = xs[i];
-      var p1On = cs.p1Idx === i;
-      var p2On = cs.p2Idx === i;
+    // 2. Top P1 & P2/CPU Nameplates (y=5..15)
+    drawText(ctx, '◀ 1P ' + p1R.shortName, 6, 6, { color: '#ffffff', outline: '#070f1d' });
+    drawText(ctx, '◀ 1P', 6, 6, { color: PALETTE.cyan, outline: '#070f1d' });
 
-      var border = '#365278';
-      if (p1On) border = PALETTE.cyan;
-      else if (p2On) border = PALETTE.coral;
+    var p2Prefix = game.mode === '1p' ? 'CPU' : '2P';
+    drawText(ctx, p2Prefix + ' ' + p2R.shortName + ' ▶', W - 6, 6, { align: 'right', color: '#ffffff', outline: '#070f1d' });
+    drawText(ctx, '▶', W - 6, 6, { align: 'right', color: PALETTE.gold, outline: '#070f1d' });
 
-      if (p1On || p2On) {
-        ctx.fillStyle = (p1On && p2On) ? 'rgba(85, 238, 255, 0.16)' : (p1On ? 'rgba(85, 238, 255, 0.18)' : 'rgba(255, 119, 85, 0.18)');
-        ctx.fillRect(cx - 2, cardY - 2, cardW + 4, cardH + 4);
+    // 3. BIG Frosted-Ice Portrait Frames (Left P1: x=7..81, Right P2/CPU: x=239..313, y=18..92)
+    drawFrostedPortraitBox(ctx, 7, 18, 74, 'portrait-big-' + p1R.key, false, PALETTE.cyan, cs.p1Ready);
+    drawFrostedPortraitBox(ctx, 239, 18, 74, 'portrait-big-' + p2R.key, p2R.key !== 'random', PALETTE.coral, game.mode === '2p' && cs.p2Ready);
+
+    if (isMirror) {
+      fillPanel(ctx, 250, 14, 52, 10, PALETTE.coral, '#ffeecc');
+      drawText(ctx, 'ALT COLOR', 276, 16, { align: 'center', color: '#1d0804' });
+    }
+
+    // 4. Center Top: Icy VS Emblem + [ STAGE SELECT ] Live Preview Box!
+    if (imgReady(assets.ui['vs-badge'])) {
+      var vsImg = assets.ui['vs-badge'];
+      ctx.drawImage(vsImg, Math.round((W - vsImg.width) / 2), 2);
+    } else {
+      drawFloatingTitle(ctx, 'VS', W / 2, 5, { scale: 2, align: 'center' });
+    }
+
+    drawText(ctx, 'STAGE SELECT', W / 2, 35, { align: 'center', color: '#ffffff', outline: '#070f1d' });
+
+    // Bracketed live stage preview ([  thumb  ]) — clickable to cycle stages right here!
+    var stBoxX = 126, stBoxY = 44, stBoxW = 68, stBoxH = 40;
+    // White-outlined [ and ] brackets
+    ctx.fillStyle = '#070f1d';
+    ctx.fillRect(stBoxX - 7, stBoxY + 5, 6, 30);
+    ctx.fillRect(stBoxX + stBoxW + 1, stBoxY + 5, 6, 30);
+    ctx.fillStyle = '#eef8ff';
+    ctx.fillRect(stBoxX - 6, stBoxY + 6, 4, 2);
+    ctx.fillRect(stBoxX - 6, stBoxY + 6, 2, 28);
+    ctx.fillRect(stBoxX - 6, stBoxY + 32, 4, 2);
+    ctx.fillRect(stBoxX + stBoxW + 2, stBoxY + 6, 4, 2);
+    ctx.fillRect(stBoxX + stBoxW + 4, stBoxY + 6, 2, 28);
+    ctx.fillRect(stBoxX + stBoxW + 2, stBoxY + 32, 4, 2);
+
+    fillPanel(ctx, stBoxX, stBoxY, stBoxW, stBoxH, '#0d1b30', PALETTE.gold, '#fff2aa');
+    var stThumb = (assets.stageThumbs && assets.stageThumbs[stage.id]) || assets.stages[stage.id];
+    if (imgReady(stThumb)) {
+      ctx.drawImage(stThumb, stBoxX + 2, stBoxY + 2, stBoxW - 4, stBoxH - 4);
+    }
+    drawText(ctx, stage.name, W / 2, 87, { align: 'center', color: PALETTE.gold, outline: '#070f1d' });
+
+    uiRects.push({
+      x: stBoxX - 6, y: stBoxY, w: stBoxW + 12, h: stBoxH + 14,
+      onClick: function () {
+        if (cs.launchTimer > 0) return;
+        var curI = Math.max(0, STAGES.findIndex(function (s) { return s.id === game.stageId; }));
+        game.stageId = STAGES[(curI + 1) % STAGES.length].id;
+        audio.uiMove();
       }
-      fillPanel(ctx, cx, cardY, cardW, cardH, 'rgba(18, 32, 56, 0.93)', border, '#274062');
+    });
 
-      if (p1On && p2On) {
-        var halfW = Math.floor(cardW / 2);
-        ctx.fillStyle = PALETTE.cyan;
-        ctx.fillRect(cx, cardY, halfW, 2);
-        ctx.fillRect(cx, cardY, 2, cardH);
-        ctx.fillRect(cx, cardY + cardH - 2, halfW, 2);
-        ctx.fillStyle = PALETTE.coral;
-        ctx.fillRect(cx + halfW, cardY, cardW - halfW, 2);
-        ctx.fillRect(cx + cardW - 2, cardY, 2, cardH);
-        ctx.fillRect(cx + halfW, cardY + cardH - 2, cardW - halfW, 2);
-      }
-
-      // Inner preview box
-      fillPanel(ctx, cx + 8, cardY + 9, cardW - 16, 56, '#0d192c', '#263f60');
-      var previewTeam = (!p1On && p2On) ? 'p2' : 'p1';
-      var previewAnim = (p1On || p2On) ? (cls.id === 'high-jumper' ? 'double_jump' : (cls.id === 'agile' ? 'slide' : 'run')) : 'idle';
-      drawPenguinSprite(ctx, cls.id, previewTeam, previewAnim, t, cx + cardW / 2, cardY + 61, 1, 2);
-
-      if (p1On) {
-        fillPanel(ctx, cx + 3, cardY + 3, 28, 12, PALETTE.cyan, '#ffffff');
-        drawText(ctx, (cs.p1Ready ? '✓' : '▼') + 'P1', cx + 17, cardY + 6, { align: 'center', color: '#07131e' });
-      }
-      if (p2On) {
-        var p2Tag = game.mode === '1p' ? 'CPU' : ((cs.p2Ready ? '✓' : '■') + 'P2');
-        fillPanel(ctx, cx + cardW - 31, cardY + 3, 28, 12, PALETTE.coral, '#ffddcc');
-        drawText(ctx, p2Tag, cx + cardW - 17, cardY + 6, { align: 'center', color: '#1f0805' });
-      }
-
-      drawText(ctx, cls.name, cx + cardW / 2, cardY + 70, { align: 'center', color: '#ffffff', shadow: '#070c18' });
-      fillPanel(ctx, cx + 2, cardY + 81, cardW - 4, 12, '#0c1629', '#253c5d');
-      drawText(ctx, cls.skillShort, cx + cardW / 2, cardY + 84, { align: 'center', color: PALETTE.gold });
-      drawText(ctx, '↓+DASH SLIDE', cx + cardW / 2, cardY + 96, { align: 'center', color: '#99dfff' });
-
-      // Crisp 3-stat micro bars (S / J / W)
-      var statLabels = ['S', 'J', 'W'];
-      var statVals = [cls.stats.spd, cls.stats.jmp, cls.stats.wt];
+    // 5. Left & Right STATS & SKILLS Cards (y=96..188, w=78)
+    function drawStatsCard(bx, by, rObj, borderCol, titleCol, barCol, isP2) {
+      fillPanel(ctx, bx, by, 78, 92, 'rgba(10, 19, 36, 0.94)', borderCol, '#213a5c');
+      drawText(ctx, 'STATS&SKILLS', bx + 39, by + 6, { align: 'center', color: titleCol });
+      var labels = ['SPD', 'JMP', 'WT'];
+      var vals = rObj.stats ? [rObj.stats.spd, rObj.stats.jmp, rObj.stats.wt] : null;
       for (var si = 0; si < 3; si++) {
-        var sx = cx + 8 + si * 27;
-        drawText(ctx, statLabels[si], sx, cardY + 107, { color: PALETTE.muted });
+        var ry = by + 20 + si * 13;
+        drawText(ctx, labels[si], bx + 5, ry, { color: '#eaf4ff' });
         for (var seg = 0; seg < 5; seg++) {
-          ctx.fillStyle = seg < statVals[si] ? PALETTE.cyan : '#1c2d48';
-          ctx.fillRect(sx + 7 + seg * 3, cardY + 108, 2, 5);
+          var lit = vals ? (seg < vals[si]) : (Math.floor(t * 7 + seg + si) % 3 === 0);
+          ctx.fillStyle = lit ? barCol : '#223149';
+          ctx.fillRect(bx + 29 + seg * 8, ry, 6, 7);
+          if (lit) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(bx + 29 + seg * 8, ry, 6, 1);
+          }
         }
+      }
+      // Divider line
+      ctx.fillStyle = '#203654';
+      ctx.fillRect(bx + 5, by + 61, 68, 1);
+      drawText(ctx, rObj.sk1, bx + 39, by + 67, { align: 'center', color: isP2 ? PALETTE.gold : '#99f0ff' });
+      drawText(ctx, rObj.sk2, bx + 39, by + 79, { align: 'center', color: '#d5e9ff' });
+    }
+    drawStatsCard(6, 96, p1R, PALETTE.cyan, PALETTE.coral, '#48d6f5', false);
+    drawStatsCard(236, 96, p2R, PALETTE.coral, PALETTE.cyan, '#f27844', true);
+
+    // 6. Center 4-Slot Fighter Roster Row (AGILE | HEAVY | HIGH JUMPER | ? RANDOM)
+    var tileW = 30, tileH = 30, tileY = 123;
+    var tileXs = [95, 128, 161, 194];
+    for (var ri = 0; ri < 4; ri++) {
+      var tx = tileXs[ri];
+      var p1On = cs.p1Idx === ri;
+      var p2On = cs.p2Idx === ri;
+
+      // Floating Pointer Arrows above tiles (y=102..121)
+      if (p1On && p2On) {
+        drawText(ctx, '1P', tx + 8, 105, { align: 'center', color: PALETTE.cyan, outline: '#070f1d' });
+        drawText(ctx, '▼', tx + 8, 114, { align: 'center', color: PALETTE.cyan, outline: '#070f1d' });
+        drawText(ctx, game.mode === '1p' ? 'CP' : '2P', tx + 23, 105, { align: 'center', color: PALETTE.gold, outline: '#070f1d' });
+        drawText(ctx, '▼', tx + 23, 114, { align: 'center', color: PALETTE.gold, outline: '#070f1d' });
+      } else if (p1On) {
+        drawText(ctx, '1P', tx + 15, 105, { align: 'center', color: PALETTE.cyan, outline: '#070f1d' });
+        drawText(ctx, '▼', tx + 15, 114, { align: 'center', color: PALETTE.cyan, outline: '#070f1d' });
+      } else if (p2On) {
+        drawText(ctx, p2Prefix, tx + 15, 105, { align: 'center', color: PALETTE.gold, outline: '#070f1d' });
+        drawText(ctx, '▼', tx + 15, 114, { align: 'center', color: PALETTE.gold, outline: '#070f1d' });
+      } else if (ri === 2) {
+        drawText(ctx, 'HIGH', tx + 15, 104, { align: 'center', color: '#d8e8fa', outline: '#070f1d' });
+        drawText(ctx, 'JMP', tx + 15, 113, { align: 'center', color: '#d8e8fa', outline: '#070f1d' });
+      } else if (ri === 3) {
+        drawText(ctx, '?', tx + 15, 108, { align: 'center', color: '#ff66cc', outline: '#070f1d', scale: 1 });
+      }
+
+      // Square Tile Frame
+      var tBorder = (p1On && p2On) ? PALETTE.cyan : (p1On ? PALETTE.cyan : (p2On ? PALETTE.gold : '#c8dff5'));
+      fillPanel(ctx, tx, tileY, tileW, tileH, '#0d192c', tBorder);
+      if (p1On && p2On) {
+        ctx.fillStyle = PALETTE.gold;
+        ctx.fillRect(tx + 15, tileY, 15, 1);
+        ctx.fillRect(tx + tileW - 1, tileY, 1, tileH);
+        ctx.fillRect(tx + 15, tileY + tileH - 1, 15, 1);
+      }
+      var tImg = assets.ui['tile-' + roster[ri].key];
+      if (imgReady(tImg)) {
+        ctx.drawImage(tImg, tx + 1, tileY + 1, 28, 28);
       }
 
       (function (idx, x0) {
         uiRects.push({
-          x: x0, y: cardY, w: cardW, h: cardH,
+          x: x0, y: tileY - 12, w: tileW, h: tileH + 14,
           onHover: function () {
             if (cs.launchTimer > 0) return;
             if (!cs.p1Ready && cs.p1Idx !== idx) { cs.p1Idx = idx; audio.uiMove(); }
@@ -4900,54 +5186,44 @@
             }
           }
         });
-      })(i, cx);
+      })(ri, tx);
     }
 
-    // Bottom P1 & P2 Status Boxes
-    var boxY = 160;
-    var boxH = 56;
-    fillPanel(ctx, 12, boxY, 144, boxH, 'rgba(13, 25, 46, 0.93)', PALETTE.cyan, '#244b6d');
-    drawPenguinSprite(ctx, CLASSES[cs.p1Idx].id, 'p1', cs.p1Ready ? 'win' : 'idle', t, 34, boxY + 48, 1, 1);
-    drawText(ctx, cs.p1Ready ? '✓ P1 READY' : '▼ P1 CHOOSING', 56, boxY + 12, { color: PALETTE.cyan });
-    drawText(ctx, CLASSES[cs.p1Idx].name, 56, boxY + 26, { color: '#ffffff' });
-    drawText(ctx, CLASSES[cs.p1Idx].skillShort, 56, boxY + 39, { color: PALETTE.gold });
-
-    fillPanel(ctx, 164, boxY, 144, boxH, 'rgba(13, 25, 46, 0.93)', PALETTE.coral, '#5c2c27');
-    drawPenguinSprite(ctx, CLASSES[cs.p2Idx].id, 'p2', cs.p2Ready ? 'win' : 'idle', t, 186, boxY + 48, -1, 1);
-    if (isMirror) {
-      fillPanel(ctx, 244, boxY - 5, 62, 11, PALETTE.coral, '#ffeecc');
-      drawText(ctx, 'ALT COLOR', 275, boxY - 2, { align: 'center', color: '#1d0804' });
-    }
-
-    var p2Head = game.mode === '1p'
-      ? ('CPU (' + settings.cpuLevel + ')')
-      : (cs.p2Ready ? '✓ P2 READY' : '■ P2 CHOOSING');
-    drawText(ctx, p2Head, 206, boxY + 12, { color: PALETTE.coral });
-    drawText(ctx, CLASSES[cs.p2Idx].name, 206, boxY + 26, { color: '#ffffff' });
-    drawText(ctx, game.mode === '1p' ? '</> SWAP CPU' : CLASSES[cs.p2Idx].skillShort, 206, boxY + 39, { color: PALETTE.muted });
-
+    // Center Compact Mode / CPU Swap Pill right below the 4 roster tiles (y=161..182)
     if (game.mode === '1p') {
+      fillPanel(ctx, 102, 162, 116, 20, 'rgba(13, 25, 46, 0.92)', '#3c5d87');
+      drawText(ctx, 'CPU: ' + settings.cpuLevel, 160, 165, { align: 'center', color: PALETTE.gold });
+      drawText(ctx, '</> SWAP CPU CLASS', 160, 173, { align: 'center', color: '#9fc2e6' });
       uiRects.push({
-        x: 164, y: boxY, w: 144, h: boxH,
+        x: 102, y: 162, w: 116, h: 20,
         onClick: function () {
           if (cs.launchTimer > 0) return;
-          cs.p2Idx = (cs.p2Idx + 1) % 3;
+          cs.p2Idx = (cs.p2Idx + 1) % 4;
           audio.uiMove();
         }
       });
+    } else {
+      var stMsg = (cs.p1Ready && cs.p2Ready) ? 'FIGHT STARTING!' : (cs.p1Ready ? 'P2 PRESS [ READY' : 'BOTH PICK CLASS');
+      fillPanel(ctx, 102, 164, 116, 16, 'rgba(13, 25, 46, 0.92)', (cs.p1Ready && cs.p2Ready) ? PALETTE.gold : '#3c5d87');
+      drawText(ctx, stMsg, 160, 169, { align: 'center', color: (cs.p1Ready && cs.p2Ready) ? PALETTE.gold : '#d8eeff' });
     }
 
-    ctx.fillStyle = 'rgba(6, 12, 24, 0.85)';
-    ctx.fillRect(0, H - 16, W, 16);
-    ctx.fillStyle = '#284569';
-    ctx.fillRect(0, H - 16, W, 1);
-    if (game.mode === '1p') {
-      drawText(ctx, 'P1 A/D  C READY   </> CPU CLASS', 8, H - 11, { color: PALETTE.cyan });
-      drawText(ctx, 'ESC BACK', W - 8, H - 11, { align: 'right', color: PALETTE.muted });
-    } else {
-      drawText(ctx, 'P1 A/D C READY', 8, H - 11, { color: PALETTE.cyan });
-      drawText(ctx, 'P2 </> [ READY', W - 8, H - 11, { align: 'right', color: PALETTE.coral });
-    }
+    // 7. Bottom Arcade Banner: CHARACTER SELECT + Key Hints!
+    ctx.fillStyle = '#091224';
+    ctx.fillRect(0, 193, W, H - 193);
+    ctx.fillStyle = '#26446b';
+    ctx.fillRect(0, 193, W, 1);
+
+    drawFloatingTitle(ctx, 'CHARACTER SELECT', W / 2, 199, {
+      scale: 2,
+      align: 'center',
+      gradientColors: ['#ffffff', '#e8fcff', '#a8f2ff', '#62d9ff', '#3bb4e8', '#2a8ec8', '#1d6aa3']
+    });
+
+    var footHint = game.mode === '1p'
+      ? 'P1 A/D: CHOOSE · C: READY · </> CPU · ESC: BACK'
+      : 'P1 A/D C · P2 </> [ · V/]: UNDO · ESC: BACK';
+    drawText(ctx, footHint, W / 2, 224, { align: 'center', color: '#cfe4fa' });
   }
 
   function renderArenaWorld(ctx) {
